@@ -628,7 +628,8 @@ def _plot_summary_border(
 
 
 def _get_cbar_width(ax, cbar=None) -> float | None:
-    plt.draw()
+    # draw now, not plt.draw(): interactive backends only schedule that redraw
+    ax.figure.draw_without_rendering()
     # If colorbar, get extents from colorbar label:
     if cbar is not None:
         label = cbar.ax.yaxis.get_label()
