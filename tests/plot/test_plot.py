@@ -183,3 +183,16 @@ def test_sample_points_large_int_uses_all_points(x_y):
     x_sample, y_sample = sample_points(x, y, show_points=1000000)
     assert len(x_sample) == len(x)
     assert len(y_sample) == len(y)
+
+
+def test_scatter_skill_table_right_of_colorbar_with_deferred_draw(monkeypatch):
+    # Interactive backends (QtAgg, TkAgg) only schedule a redraw in draw_idle,
+    # so plt.draw() does not lay out the colorbar label before it is measured
+    from matplotlib.backend_bases import FigureCanvasBase
+
+    monkeypatch.setattr(FigureCanvasBase, "draw_idle", lambda self, *a, **k: None)
+    x = np.random.default_rng(0).normal(size=2000)
+    ax = ms.plotting.scatter(x, x + 0.1, skill_table=True)
+    table_x0 = ax.tables[0]._bbox[0]
+    assert table_x0 > 1.0
+    plt.close("all")
